@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Meus gastos</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#00a862">
 <meta name="apple-mobile-web-app-title" content="Meus gastos">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -83,7 +83,10 @@ input:not([type=radio]):not([type=checkbox]),select{width:100%;min-height:48px;b
 .fp [aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on)}.fp [aria-pressed=true] small{color:var(--on)}
 .pe{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 #instala{background:var(--ink);color:var(--bg);padding-block:16px}#instala b{display:block;font-size:18px;margin-bottom:4px}#instala button{margin-top:12px}
-input[type=date]{-webkit-appearance:none;appearance:none}
+input[type=date]{-webkit-appearance:none;appearance:none;max-width:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}html,body,dialog,button,label,input,select{touch-action:pan-x pan-y}
+input,select{font-size:max(16px,1em)}
+.trio b,.big,.livre{overflow-wrap:anywhere}
 </style>
 <div id="instala" hidden><div class="wrap"><b>Instale antes de começar</b><span id="comoinst"></span><br><button class="btn" id="binst" hidden>Instalar</button></div></div>
 <main class="wrap">
@@ -191,6 +194,9 @@ window.Celular={
     addEventListener('beforeinstallprompt',e=>{e.preventDefault();$('comoinst').textContent='Fica com ícone próprio e funciona sem internet.';const b=$('binst');b.hidden=false;b.onclick=async()=>{b.hidden=true;await e.prompt()}});
     addEventListener('appinstalled',()=>$('instala').hidden=true);
   }
+  /* o iPhone ignora user-scalable: barra a pinça e o toque duplo */
+  for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+  document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
   navigator.storage?.persist?.().catch(()=>{});
   if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
