@@ -95,7 +95,7 @@ input,select{font-size:max(16px,1em)}
     <h2>Lançamentos do mês</h2>
     <div class="fil"><input id="busca" type="search" placeholder="Buscar neste mês" aria-label="Buscar neste mês"><select id="ftipo" aria-label="Filtrar por tipo"><option value="">Tudo</option><option value="out">Só saídas</option><option value="in">Só entradas</option><option value="pend">Em aberto</option></select><select id="fcat" aria-label="Filtrar por categoria"></select></div>
     <div id="lista"></div>
-    <p class="soft" style="margin-top:28px">Seus dados ficam só neste celular. Faça uma cópia de segurança de vez em quando e guarde em outro lugar, como o Google Drive. <span id="ultcop"></span></p><div class="pe" style="margin-top:12px"><button class="line" id="csv" data-a="csv" hidden>Baixar tudo em planilha (CSV)</button><button class="line" id="copia" data-a="copia" hidden>Fazer cópia de segurança</button><button class="line" data-a="restaura">Restaurar cópia</button></div>
+    <p class="soft" style="margin-top:28px">Seus dados ficam só neste celular. Faça uma cópia de segurança de vez em quando e guarde em outro lugar, como o Google Drive. <span id="ultcop"></span><br>Versão 3</p><div class="pe" style="margin-top:12px"><button class="line" id="csv" data-a="csv" hidden>Baixar tudo em planilha (CSV)</button><button class="line" id="copia" data-a="copia" hidden>Fazer cópia de segurança</button><button class="line" data-a="restaura">Restaurar cópia</button></div>
   </section>
   <section id="t-contas" hidden></section>
   <section id="t-limites" hidden></section>
@@ -198,7 +198,12 @@ window.Celular={
   for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
   document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
   navigator.storage?.persist?.().catch(()=>{});
-  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker'in navigator){
+    navigator.serviceWorker.register('sw.js').then(r=>{
+      /* ao voltar para o app, procura versão nova */
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})});
+    }).catch(()=>{});
+  }
 }
 </script>
 <script>

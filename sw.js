@@ -1,10 +1,16 @@
-const C='meus-gastos-1',A=['./','index.html','app.webmanifest','icone-180.png','icone-192.png','icone-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('meus-gastos-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
-/* abre na hora pelo que está guardado e, com internet, atualiza para a próxima vez */
+/* a cada mudança no app, aumente o número abaixo e a "Versão" no index.html */
+const C='meus-gastos-3',A=['./','index.html','app.webmanifest','icone-180.png','icone-192.png','icone-512.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
+/* ao trocar de versão, apaga a antiga e recarrega o app aberto */
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  const v=(await caches.keys()).filter(x=>x.startsWith('meus-gastos-')&&x!==C);
+  await Promise.all(v.map(x=>caches.delete(x)));
+  await self.clients.claim();
+  if(v.length)for(const c of await self.clients.matchAll({type:'window'}))c.navigate(c.url).catch(()=>{});
+})()));
+/* abre pelo que está guardado, com ou sem internet */
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
-  const k=e.request.mode==='navigate'?'./':e.request,n=fetch(e.request.mode==='navigate'?'./':e.request,{cache:'no-cache'}).then(async r=>{if(r.ok)await(await caches.open(C)).put(k,r.clone());return r});
-  e.waitUntil(n.catch(()=>{}));
-  e.respondWith(caches.match(k).then(r=>r||n));
+  const k=e.request.mode==='navigate'?'./':e.request;
+  e.respondWith(caches.open(C).then(c=>c.match(k)).then(r=>r||fetch(e.request)));
 });
